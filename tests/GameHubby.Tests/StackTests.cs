@@ -141,8 +141,14 @@ public sealed class StackTests(ITestOutputHelper output) : IAsyncLifetime
 
     private async Task AssertLog(DistributedApplication app, string resource, string expected)
     {
+        string? instance = null;
+        await app.ResourceNotifications.WaitForResourceAsync(resource, update =>
+        {
+            instance = update.ResourceId;
+            return instance != resource;
+        }, Token);
         var logs = app.Services.GetRequiredService<ResourceLoggerService>();
-        await foreach (var batch in logs.WatchAsync(resource).WithCancellation(Token))
+        await foreach (var batch in logs.WatchAsync(instance!).WithCancellation(Token))
         {
             if (batch.Any(line => line.Content.Contains(expected, StringComparison.Ordinal)))
             {
