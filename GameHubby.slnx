@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="src/GameHubby.AppHost/GameHubby.AppHost.csproj" />
+  <Project Path="src/GameHubby.Api/GameHubby.Api.csproj" />
+  <Project Path="src/GameHubby.Data/GameHubby.Data.csproj" />
+  <Project Path="src/GameHubby.ServiceDefaults/GameHubby.ServiceDefaults.csproj" />
+  <Project Path="src/GameHubby.Migrations/GameHubby.Migrations.csproj" />
+  <Project Path="tests/GameHubby.Tests/GameHubby.Tests.csproj" />
+</Solution>
