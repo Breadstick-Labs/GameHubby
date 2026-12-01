@@ -14,9 +14,14 @@ internal static class FederatedSignIn
 
     internal static void AddFederation(this WebApplicationBuilder builder, Uri issuer)
     {
-        if (issuer.Scheme != "https" || issuer.AbsolutePath != "/" || issuer.Query != "" || issuer.Fragment != "")
+        if (issuer.Scheme != "https" || !issuer.IsDefaultPort || issuer.UserInfo != "" ||
+            issuer.AbsolutePath != "/" || issuer.Query != "" || issuer.Fragment != "")
             throw new InvalidOperationException("Auth:Issuer must be an HTTPS origin.");
 
+        // Framework request/redirect diagnostics can include the entire authorization callback URL.
+        builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.Warning);
+        builder.Logging.AddFilter("Microsoft.AspNetCore.Http.Result", LogLevel.Warning);
+        builder.Logging.AddFilter("OpenIddict", LogLevel.Warning);
         var config = builder.Configuration.GetRequiredSection("Auth");
         builder.Services.AddAuthentication().AddCookie(CompletionCookie, cookie =>
         {
@@ -71,7 +76,35 @@ internal static class FederatedSignIn
     private static X509Certificate2? Certificate(IConfigurationSection config) =>
         config["Path"] is { } path ? X509CertificateLoader.LoadPkcs12FromFile(path, config["Password"]) : null;
 
-    internal static async Task RegisterNativeClientsAsync(this WebApplication app, Uri issuer)
+    internal static void MapFederation(this WebApplication app, Uri issuer)
+    {
+        // Aspire can start the API while the migration process is still running. Leave health
+        // probes available and retry registration on the next protocol request if PostgreSQL fails.
+        var gate = new SemaphoreSlim(1);
+        app.Lifetime.ApplicationStopped.Register(gate.Dispose);
+        bool registered = false;
+        app.Use(async (context, next) =>
+        {
+            if (context.Request.Path.StartsWithSegments("/connect") && !Volatile.Read(ref registered))
+            {
+                await gate.WaitAsync(context.RequestAborted);
+                try
+                {
+                    if (!registered)
+                    {
+                        await RegisterNativeClientsAsync(app, issuer);
+                        Volatile.Write(ref registered, true);
+                    }
+                }
+                finally { gate.Release(); }
+            }
+            await next(context);
+        });
+        app.UseAuthentication();
+        app.MapSignIn();
+    }
+
+    private static async Task RegisterNativeClientsAsync(WebApplication app, Uri issuer)
     {
         await using var scope = app.Services.CreateAsyncScope();
         var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();

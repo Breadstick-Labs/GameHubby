@@ -60,12 +60,10 @@ public sealed class FederationTests(ITestOutputHelper output) : IAsyncLifetime
         builder.Services.PostConfigureAll<HttpClientFactoryOptions>(o => o.HttpMessageHandlerBuilderActions.Add(
             b => b.AdditionalHandlers.Insert(0, new FixtureHandler(provider))));
         app = builder.Build();
+        app.MapFederation(Api);
+        await app.StartAsync();
         await using (var scope = app.Services.CreateAsyncScope())
             await scope.ServiceProvider.GetRequiredService<GameHubbyContext>().Database.MigrateAsync();
-        await app.RegisterNativeClientsAsync(Api);
-        app.UseAuthentication();
-        app.MapSignIn();
-        await app.StartAsync();
         apiClient = app.GetTestClient();
         apiClient.BaseAddress = Api;
     }

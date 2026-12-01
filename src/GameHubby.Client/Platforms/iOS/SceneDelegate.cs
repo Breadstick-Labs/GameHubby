@@ -26,11 +26,11 @@ public class SceneDelegate : MauiUISceneDelegate
         finally { pending = null; expected = null; }
     }
 
-    public override void ContinueUserActivity(UIScene scene, NSUserActivity userActivity)
+    public override bool ContinueUserActivity(UIScene scene, NSUserActivity userActivity)
     {
         if (Uri.TryCreate(userActivity.WebPageUrl?.AbsoluteString, UriKind.Absolute, out var uri) &&
             uri.GetLeftPart(UriPartial.Path) == expected?.AbsoluteUri)
-            pending?.TrySetResult(uri);
-        else base.ContinueUserActivity(scene, userActivity);
+            return pending?.TrySetResult(uri) == true;
+        return base.ContinueUserActivity(scene, userActivity);
     }
 }

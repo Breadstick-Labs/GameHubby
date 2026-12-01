@@ -12,11 +12,6 @@ var issuer = builder.Configuration["Auth:Issuer"] is { } value ? new Uri(value) 
 if (issuer is not null) builder.AddFederation(issuer);
 
 var app = builder.Build();
-if (issuer is not null)
-{
-    await app.RegisterNativeClientsAsync(issuer);
-    app.UseAuthentication();
-    app.MapSignIn();
-}
+if (issuer is not null) app.MapFederation(issuer);
 app.MapDefaultEndpoints();
 app.Run();
