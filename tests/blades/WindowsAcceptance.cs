@@ -18,6 +18,15 @@ public partial class MainPage
         Directory.CreateDirectory(directory);
         try
         {
+            var storageKey = $"gamehubby.acceptance.{Guid.NewGuid():N}";
+            try
+            {
+                var credential = Guid.NewGuid().ToString();
+                await SecureStorage.Default.SetAsync(storageKey, credential);
+                if (await SecureStorage.Default.GetAsync(storageKey) != credential)
+                    throw new InvalidOperationException("Secure storage round trip failed.");
+            }
+            finally { SecureStorage.Default.Remove(storageKey); }
             await args.WebView.EnsureCoreWebView2Async();
             var browser = args.WebView.CoreWebView2;
             using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(90));
@@ -40,7 +49,7 @@ public partial class MainPage
             await using (var image = File.Create(Path.Combine(directory, "home.png")))
                 await browser.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, image.AsRandomAccessStream());
             await File.WriteAllTextAsync(Path.Combine(directory, "controller.json"), JsonSerializer.Serialize(new {
-                commit = Environment.GetEnvironmentVariable("GITHUB_SHA"), runtime = "MAUI Windows / WebView2", proof
+                commit = Environment.GetEnvironmentVariable("GITHUB_SHA"), runtime = "MAUI Windows / WebView2", secureStorageRoundTrip = true, proof
             }, new JsonSerializerOptions { WriteIndented = true }));
         }
         catch (Exception ex)

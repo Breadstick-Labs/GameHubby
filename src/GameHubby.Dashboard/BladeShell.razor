@@ -1,7 +1,7 @@
 <div class="hub" data-hub>
     <header class="masthead">
         <span class="brand"><i aria-hidden="true">◒</i> GameHubby</span>
-        <span class="profile"><span aria-hidden="true">PF</span> PixelFinch</span>
+        <span class="profile">@(ProfileName ?? "PixelFinch")</span>
     </header>
     <div class="deck">
         <nav aria-label="Dashboard blades" class="blade-nav">
@@ -24,6 +24,19 @@
                         <h1>@blade</h1>
                         @switch (blade)
                         {
+                            case "Home" when ProfileId.HasValue:
+                                @if (Mobile) { <p>Open GameHubby on your PC and sign in.</p> }
+                                else { <button class="pearl" data-blade="Stores">Link a store</button> }
+                                break;
+                            case "Library" when ProfileId.HasValue:
+                                <p>@(Mobile ? "Open GameHubby on your PC and sign in." : "Your library is empty.")</p>
+                                break;
+                            case "Stores" when ProfileId.HasValue:
+                                <p>@(Mobile ? "Link stores in GameHubby on your PC." : "No linked stores.")</p>
+                                break;
+                            case "Account" when ProfileId.HasValue:
+                                <article class="card"><h2>@ProfileName</h2><p>Profile ID · @ProfileId</p></article>
+                                break;
                             case "Home":
                                 <article class="feature">
                                     <div class="feature-copy">
@@ -94,6 +107,10 @@
 </div>
 
 @code {
+    [Microsoft.AspNetCore.Components.Parameter] public string? ProfileName { get; set; }
+    [Microsoft.AspNetCore.Components.Parameter] public Guid? ProfileId { get; set; }
+    [Microsoft.AspNetCore.Components.Parameter] public bool Mobile { get; set; }
+
     private static readonly string[] Blades = ["Home", "Library", "Stores", "Account"];
     private sealed record Game(string Key, string Title, string Store, bool Installed);
     private static readonly Game[] Games = [

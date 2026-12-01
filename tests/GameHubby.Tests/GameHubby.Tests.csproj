@@ -1,5 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <Compile Include="../../src/GameHubby.Client/NativeSignIn.cs" Link="NativeSignIn.cs" />
+    <Compile Include="../../src/GameHubby.Client/Platforms/Windows/LoopbackSession.cs" Link="LoopbackSession.cs" />
+    <ProjectReference Include="../../src/GameHubby.Api/GameHubby.Api.csproj" Aliases="api" />
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="10.0.15" />
+    <PackageReference Include="Testcontainers.PostgreSql" Version="4.17.0" />
     <ProjectReference Include="../../src/GameHubby.AppHost/GameHubby.AppHost.csproj" />
     <PackageReference Include="Aspire.Hosting.Testing" Version="17.0.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.8.1" />

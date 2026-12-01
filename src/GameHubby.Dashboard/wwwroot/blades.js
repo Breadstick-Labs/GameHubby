@@ -92,7 +92,7 @@ function initialize(hub) {
         }
     }
     window.addEventListener("popstate", syncDetail);
-    hub.querySelector("[data-blade]").addEventListener("click", () => select(2));
+    hub.querySelector("[data-blade]")?.addEventListener("click", () => select(2));
     const filters = [...hub.querySelectorAll("[data-filter]")];
     for (const filter of filters) {
         filter.addEventListener("click", () => {

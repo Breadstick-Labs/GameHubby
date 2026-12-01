@@ -15,7 +15,7 @@ GameHubby brings the games on a Windows PC into one blades-inspired dashboard. C
 
 ## Run the blade dashboard
 
-The MAUI Blazor Hybrid client opens Home with PixelFinch’s fixture library. Choose a blade with its tab, the arrow keys while a tab has focus, or the shoulders on a standard gamepad. Use Tab or the D-pad to reach actions. Back or Escape closes details and restores focus. On phones, swipe horizontally or use the labelled bottom tabs.
+The MAUI Blazor Hybrid client opens Account for sign-in and restores a saved session on startup. Configure the HTTPS API, providers and app links using the [native sign-in setup](docs/native-sign-in.md). The browser preview and dedicated blade acceptance build use PixelFinch’s fixture library. Choose a blade with its tab, the arrow keys while a tab has focus, or the shoulders on a standard gamepad. Use Tab or the D-pad to reach actions. Back or Escape closes details and restores focus. On phones, swipe horizontally or use the labelled bottom tabs.
 
 With the .NET 11 SDK and the MAUI workload for your platform installed, run the Windows client from the repository root:
 
