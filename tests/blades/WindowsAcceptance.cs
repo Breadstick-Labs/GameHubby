@@ -30,6 +30,15 @@ public partial class MainPage
             await args.WebView.EnsureCoreWebView2Async();
             var browser = args.WebView.CoreWebView2;
             using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+            while (await browser.ExecuteScriptAsync("Boolean(document.querySelector('[data-acceptance-preview]'))") != "true")
+                await Task.Delay(100, deadline.Token);
+            var choices = await browser.ExecuteScriptAsync("Array.from(document.querySelectorAll('.sign-in .filters button'), b => b.textContent.trim())");
+            var providers = JsonSerializer.Deserialize<string[]>(choices);
+            if (providers is null || !providers.SequenceEqual(new[] { "Continue with Microsoft", "Continue with Google", "Continue with Apple" }))
+                throw new InvalidOperationException("Expected all three providers on Account.");
+            await using (var image = File.Create(Path.Combine(directory, "account.png")))
+                await browser.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, image.AsRandomAccessStream());
+            await browser.ExecuteScriptAsync("document.querySelector('[data-acceptance-preview]').click()");
             while (await browser.ExecuteScriptAsync("Boolean(document.querySelector('[data-ready]'))") != "true")
                 await Task.Delay(100, deadline.Token);
 
@@ -49,7 +58,7 @@ public partial class MainPage
             await using (var image = File.Create(Path.Combine(directory, "home.png")))
                 await browser.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, image.AsRandomAccessStream());
             await File.WriteAllTextAsync(Path.Combine(directory, "controller.json"), JsonSerializer.Serialize(new {
-                commit = Environment.GetEnvironmentVariable("GITHUB_SHA"), runtime = "MAUI Windows / WebView2", secureStorageRoundTrip = true, proof
+                commit = Environment.GetEnvironmentVariable("GITHUB_SHA"), runtime = "MAUI Windows / WebView2", secureStorageRoundTrip = true, providers, proof
             }, new JsonSerializerOptions { WriteIndented = true }));
         }
         catch (Exception ex)

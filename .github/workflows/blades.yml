@@ -55,8 +55,11 @@ jobs:
       - run: dotnet workload install ${{ matrix.workload }}
       - if: matrix.platform == 'android'
         run: dotnet build src/GameHubby.Client -t:InstallAndroidDependencies -f net11.0-android -p:ClientTarget=${{ matrix.target }} -p:AcceptAndroidSDKLicenses=True -p:AndroidSdkDirectory="$ANDROID_HOME"
-      - if: matrix.platform != 'windows'
+      - if: matrix.platform == 'android'
         run: dotnet build src/GameHubby.Client -p:ClientTarget=${{ matrix.target }}
+      - if: matrix.platform == 'ios'
+        name: Build iOS simulator with the native callback
+        run: dotnet build src/GameHubby.Client -p:ClientTarget=${{ matrix.target }} -p:RuntimeIdentifier=iossimulator-arm64 -p:CodesignRequireProvisioningProfile=false
       - if: matrix.platform == 'windows'
         name: Build Windows client with its App SDK runtime
         run: dotnet build src/GameHubby.Client -c Release -p:ClientTarget=${{ matrix.target }} -p:WindowsAppSDKSelfContained=true

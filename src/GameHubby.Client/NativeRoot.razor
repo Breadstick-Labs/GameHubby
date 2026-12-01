@@ -2,7 +2,7 @@
 @using GameHubby.Dashboard
 @inject NativeSignIn Account
 
-@if (Fixture)
+@if (fixture)
 {
     <BladeShell />
 }
@@ -25,6 +25,10 @@ else
                 }
             </div>
             <p role="status">@message</p>
+            @if (AcceptanceBuild)
+            {
+                <button hidden data-acceptance-preview @onclick="() => fixture = true">Open test library</button>
+            }
             @if (operation is not null)
             {
                 <button class="pearl" @onclick="Cancel">Cancel</button>
@@ -38,12 +42,13 @@ else
     private PlayerProfile? profile;
     private CancellationTokenSource? operation;
     private string? message;
+    private bool fixture;
 #if BLADEACCEPTANCE
-    private bool Fixture => true;
+    private bool AcceptanceBuild => true;
 #else
-    private bool Fixture => false;
+    private bool AcceptanceBuild => false;
 #endif
-    protected override Task OnInitializedAsync() => Fixture ? Task.CompletedTask : RunAsync(null);
+    protected override Task OnInitializedAsync() => RunAsync(null);
 
     private void Cancel() => operation?.Cancel();
 
