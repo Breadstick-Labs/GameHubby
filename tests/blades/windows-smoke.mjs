@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { spawn, execFileSync } from "node:child_process";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -44,6 +44,14 @@ try {
         input: "simulated standard gamepad readings", actions };
     await writeFile(join(output, "controller.json"), JSON.stringify(proof, null, 2));
     console.log(proof);
+} catch (error) {
+    // Capture startup dialogs while the app is still alive on the hosted desktop.
+    const processInfo = execFileSync("powershell.exe", ["-NoProfile", "-Command",
+        "Get-Process GameHubby.Client,msedgewebview2 -ErrorAction SilentlyContinue | Select-Object Id,ProcessName,MainWindowTitle,Responding,SessionId | Format-Table | Out-String; exit 0"
+    ], { encoding: "utf8", windowsHide: true });
+    console.error(processInfo);
+    await writeFile(join(output, "startup.txt"), processInfo + "\n" + String(error));
+    throw error;
 } finally {
     await browser?.close();
     if (app.exitCode === null) app.kill();

@@ -40,7 +40,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { platform: windows, runner: windows-latest, target: net11.0-windows10.0.19041.0, workload: maui-windows }
+          - { platform: windows, runner: windows-11-arm, target: net11.0-windows10.0.19041.0, workload: maui-windows }
           - { platform: android, runner: ubuntu-latest, target: net11.0-android, workload: maui-android }
           - { platform: ios, runner: xcode-27, target: net11.0-ios, workload: maui-ios }
     runs-on: ${{ matrix.runner }}
@@ -59,7 +59,7 @@ jobs:
         run: dotnet build src/GameHubby.Client -p:ClientTarget=${{ matrix.target }}
       - if: matrix.platform == 'windows'
         name: Build Windows client with its App SDK runtime
-        run: dotnet build src/GameHubby.Client -p:ClientTarget=${{ matrix.target }} -p:WindowsAppSDKSelfContained=true
+        run: dotnet build src/GameHubby.Client -c Release -p:ClientTarget=${{ matrix.target }} -p:WindowsAppSDKSelfContained=true
       - if: matrix.platform == 'windows'
         name: Ensure WebView2 runtime is installed
         shell: pwsh
