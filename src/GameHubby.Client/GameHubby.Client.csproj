@@ -9,6 +9,8 @@
     <UseMaui>true</UseMaui>
     <SingleProject>true</SingleProject>
     <EnableDefaultCssItems>false</EnableDefaultCssItems>
+    <GameHubbyAuthHost Condition="'$(GameHubbyAuthHost)' == ''">gamehubby.invalid</GameHubbyAuthHost>
+    <AndroidManifestPlaceholders>$(AndroidManifestPlaceholders);authHost=$(GameHubbyAuthHost)</AndroidManifestPlaceholders>
     <ApplicationTitle>GameHubby</ApplicationTitle>
     <ApplicationId>com.breadsticklabs.gamehubby</ApplicationId>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
@@ -20,6 +22,8 @@
     <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
   </PropertyGroup>
   <ItemGroup>
+    <AssemblyMetadata Include="AuthHost" Value="$(GameHubbyAuthHost)" />
+    <CustomEntitlements Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'" Include="com.apple.developer.associated-domains" Type="StringArray" Value="applinks:$(GameHubbyAuthHost);webcredentials:$(GameHubbyAuthHost)" />
     <MauiIcon Include="Resources/AppIcon/appicon.svg" ForegroundFile="Resources/AppIcon/appiconfg.svg" Color="#284216" />
     <MauiSplashScreen Include="Resources/Splash/splash.svg" Color="#284216" BaseSize="128,128" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />

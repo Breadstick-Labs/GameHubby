@@ -1,8 +1,8 @@
 <ContentPage x:Class="GameHubby.Client.MainPage"
-             xmlns:dashboard="clr-namespace:GameHubby.Dashboard;assembly=GameHubby.Dashboard">
+             xmlns:local="clr-namespace:GameHubby.Client">
     <BlazorWebView HostPage="wwwroot/index.html" BlazorWebViewInitialized="WebViewInitialized">
         <BlazorWebView.RootComponents>
-            <RootComponent Selector="#app" ComponentType="{x:Type dashboard:BladeShell}" />
+            <RootComponent Selector="#app" ComponentType="{x:Type local:NativeRoot}" />
         </BlazorWebView.RootComponents>
     </BlazorWebView>
 </ContentPage>

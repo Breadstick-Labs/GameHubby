@@ -11,6 +11,7 @@ button:focus-visible, [data-pad-focus]:focus { outline: 4px solid #f5ff75; outli
 .profile { display: flex; align-items: center; gap: .55rem; font-weight: 650; }
 .profile span { border: 1px solid #a8c769; color: #d8eca4; border-radius: 50%; padding: .46em; font-size: .75em; }
 .deck { --rail: clamp(48px, 4.5vw, 76px); --active: 0; position: relative; flex: 1; min-height: 0; }
+.sign-in.sheet { flex: 1; }
 .Home { --tone: #41660c; --deep: #21380d; }
 .Library { --tone: #124d89; --deep: #09284e; }
 .Stores { --tone: #81500d; --deep: #4c2b0e; }

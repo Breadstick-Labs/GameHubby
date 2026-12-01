@@ -1,0 +1,75 @@
+@using Microsoft.AspNetCore.Components.Web
+@using GameHubby.Dashboard
+@inject NativeSignIn Account
+
+@if (fixture)
+{
+    <BladeShell />
+}
+else if (profile is not null)
+{
+    <BladeShell ProfileName="@profile.DisplayName" ProfileId="@profile.Id" Mobile="@(!OperatingSystem.IsWindows())" />
+}
+else
+{
+    <div class="hub">
+        <header class="masthead"><span class="brand">GameHubby</span></header>
+        <main class="sheet Account sign-in">
+            <h1>Account</h1>
+            <h2>Sign in to GameHubby</h2>
+            <p>Use the same sign-in method on each device to open your profile.</p>
+            <div class="filters">
+                @foreach (var provider in Providers)
+                {
+                    <button class="pearl" disabled="@(operation is not null)" @onclick="() => RunAsync(provider)">Continue with @provider</button>
+                }
+            </div>
+            <p role="status">@message</p>
+            @if (AcceptanceBuild)
+            {
+                <button hidden data-acceptance-preview @onclick="() => fixture = true">Open test library</button>
+            }
+            @if (operation is not null)
+            {
+                <button class="pearl" @onclick="Cancel">Cancel</button>
+            }
+        </main>
+    </div>
+}
+
+@code {
+    private static readonly string[] Providers = ["Microsoft", "Google", "Apple"];
+    private PlayerProfile? profile;
+    private CancellationTokenSource? operation;
+    private string? message;
+    private bool fixture;
+#if BLADEACCEPTANCE
+    private bool AcceptanceBuild => true;
+#else
+    private bool AcceptanceBuild => false;
+#endif
+    protected override Task OnInitializedAsync() => RunAsync(null);
+
+    private void Cancel() => operation?.Cancel();
+
+    private async Task RunAsync(string? provider)
+    {
+        if (operation is not null) return;
+        if (AuthPlatform.Host.EndsWith(".invalid", StringComparison.Ordinal))
+        {
+            message = "Sign-in needs a configured GameHubby server.";
+            return;
+        }
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(3));
+        operation = timeout;
+        message = provider is null ? "Checking your session…" : $"Waiting for {provider}…";
+        try
+        {
+            profile = provider is null ? await Account.RestoreAsync(timeout.Token) : await Account.SignInAsync(provider, timeout.Token);
+            message = null;
+        }
+        catch (OperationCanceledException) { message = "Sign-in cancelled or expired. Choose a provider to try again."; }
+        catch (Exception) { message = "Couldn’t complete sign-in. Choose a provider to try again."; }
+        finally { operation = null; }
+    }
+}
