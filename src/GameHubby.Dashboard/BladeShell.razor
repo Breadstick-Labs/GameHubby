@@ -1,0 +1,107 @@
+<div class="hub" data-hub>
+    <header class="masthead">
+        <span class="brand"><i aria-hidden="true">◒</i> GameHubby</span>
+        <span class="profile"><span aria-hidden="true">PF</span> PixelFinch</span>
+    </header>
+    <div class="deck">
+        <nav aria-label="Dashboard blades" class="blade-nav">
+            <div role="tablist" aria-label="Blades">
+                @for (int i = 0; i < Blades.Length; i++)
+                {
+                    var blade = Blades[i];
+                    <button id="tab-@blade" role="tab" aria-selected="@(i == 0 ? "true" : "false")"
+                            aria-controls="panel-@blade" tabindex="@(i == 0 ? 0 : -1)"
+                            class="tab @blade" style="--slot:@i">@blade</button>
+                }
+            </div>
+        </nav>
+        <main class="viewport">
+            <div class="track">
+                @foreach (var blade in Blades)
+                {
+                    <section role="tabpanel" aria-labelledby="tab-@blade" id="panel-@blade"
+                             class="sheet @blade" inert="@(blade != "Home")">
+                        <h1>@blade</h1>
+                        @switch (blade)
+                        {
+                            case "Home":
+                                <article class="feature">
+                                    <div class="feature-copy">
+                                        <p>Steam · Installed</p>
+                                        <h2>Orbit Rally</h2>
+                                        <button class="pearl" data-game="orbit-rally">Game details</button>
+                                    </div>
+                                </article>
+                                <div class="home-lower">
+                                    <div>
+                                        <h2>Recent games</h2>
+                                        <div class="recent">
+                                            @foreach (var game in Games.Skip(1))
+                                            {
+                                                <button class="cover @game.Key" data-game="@game.Key">@game.Title</button>
+                                            }
+                                        </div>
+                                    </div>
+                                    <aside><h2>Linked stores</h2><p>Steam · Epic Games</p><button class="pearl" data-blade="Stores">View stores</button></aside>
+                                </div>
+                                break;
+                            case "Library":
+                                <p class="source">Den PC · Online</p>
+                                <div class="filters" role="group" aria-label="Library filter">
+                                    <button class="pearl" data-filter="all" aria-pressed="true">All games</button>
+                                    <button class="pearl" data-filter="installed" aria-pressed="false">Installed on this PC</button>
+                                </div>
+                                <div class="game-list">
+                                    @foreach (var game in Games)
+                                    {
+                                        <button class="entry" data-game="@game.Key" data-title="@game.Title" data-description="@($"{game.Store} · {Status(game)} · Den PC")" data-art="@Art(game.Key)"
+                                                data-installed="@game.Installed.ToString().ToLowerInvariant()">
+                                            <img src="@Art(game.Key)" alt="" />
+                                            <span><strong>@game.Title</strong><small>@game.Store · @Status(game)</small></span>
+                                            <span class="chevron" aria-hidden="true">›</span>
+                                        </button>
+                                    }
+                                </div>
+                                break;
+                            case "Stores":
+                                <p class="source">Linked on Den PC</p>
+                                @foreach (var store in new[] { "Steam", "Epic Games" })
+                                {
+                                    <article class="card"><h2>@store</h2>
+                                        <p>@(store == "Steam" ? "Installations and visible owned games" : "Local installations")</p>
+                                        <button class="pearl" data-title="@store" data-description="Linked to Den PC.">View connection</button>
+                                    </article>
+                                }
+                                break;
+                            case "Account":
+                                <article class="card"><h2>PixelFinch</h2><p>Connected PC · Den PC</p>
+                                    <button class="pearl" data-title="PixelFinch" data-description="Den PC is online with this profile.">View profile</button>
+                                </article>
+                                break;
+                        }
+                    </section>
+                }
+            </div>
+        </main>
+    </div>
+    <dialog aria-labelledby="detail-title">
+        <img class="detail-art" alt="" hidden />
+        <div class="detail-copy">
+            <h2 id="detail-title"></h2><p class="description"></p>
+            <button class="pearl" data-back>Back</button>
+        </div>
+    </dialog>
+</div>
+
+@code {
+    private static readonly string[] Blades = ["Home", "Library", "Stores", "Account"];
+    private sealed record Game(string Key, string Title, string Store, bool Installed);
+    private static readonly Game[] Games = [
+        new("orbit-rally", "Orbit Rally", "Steam", true),
+        new("harborlight", "Harborlight", "Steam", false),
+        new("signal-ridge", "Signal Ridge", "Epic Games", true)
+    ];
+
+    private static string Status(Game game) => game.Installed ? "Installed" : "Owned";
+    private static string Art(string key) => $"_content/GameHubby.Dashboard/art/{key}.jpg";
+}

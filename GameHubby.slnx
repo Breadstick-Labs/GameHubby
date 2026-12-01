@@ -4,5 +4,7 @@
   <Project Path="src/GameHubby.Data/GameHubby.Data.csproj" />
   <Project Path="src/GameHubby.ServiceDefaults/GameHubby.ServiceDefaults.csproj" />
   <Project Path="src/GameHubby.Migrations/GameHubby.Migrations.csproj" />
+  <Project Path="src/GameHubby.Dashboard/GameHubby.Dashboard.csproj" />
+  <Project Path="tests/GameHubby.Dashboard.Host/GameHubby.Dashboard.Host.csproj" />
   <Project Path="tests/GameHubby.Tests/GameHubby.Tests.csproj" />
 </Solution>

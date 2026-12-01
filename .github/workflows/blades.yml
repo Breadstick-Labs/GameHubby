@@ -1,0 +1,73 @@
+name: Blade dashboard
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tests/blades
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blade-browser-evidence
+          path: |
+            tests/blades/playwright-report
+            tests/blades/test-results
+
+  native:
+    name: Native ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: windows, runner: windows-latest, target: net11.0-windows10.0.19041.0, workload: maui-windows }
+          - { platform: android, runner: ubuntu-latest, target: net11.0-android, workload: maui-android }
+          - { platform: ios, runner: macos-26, target: net11.0-ios, workload: maui-ios }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+      - run: dotnet workload install ${{ matrix.workload }}
+      - if: matrix.platform == 'android'
+        run: dotnet build src/GameHubby.Client -t:InstallAndroidDependencies -p:ClientTarget=${{ matrix.target }} -p:AcceptAndroidSDKLicenses=True -p:AndroidSdkDirectory="$ANDROID_HOME"
+      - run: dotnet build src/GameHubby.Client -p:ClientTarget=${{ matrix.target }}
+      - if: matrix.platform == 'windows'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - if: matrix.platform == 'windows'
+        working-directory: tests/blades
+        shell: pwsh
+        run: |
+          npm ci
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $exe = Get-ChildItem ../../src/GameHubby.Client/bin -Recurse -Filter GameHubby.Client.exe | Select-Object -First 1
+          node windows-smoke.mjs $exe.FullName
+      - if: always() && matrix.platform == 'windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-webview-evidence
+          path: tests/blades/test-results/windows-webview

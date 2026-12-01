@@ -3,3 +3,6 @@
 .vs/
 .worktrees/
 TestResults/
+tests/blades/node_modules/
+tests/blades/test-results/
+tests/blades/playwright-report/

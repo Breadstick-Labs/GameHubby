@@ -13,6 +13,20 @@ GameHubby brings the games on a Windows PC into one blades-inspired dashboard. C
 | [User stories](https://github.com/Breadstick-Labs/GameHubby/issues) | Thirteen implementation chunks with acceptance criteria and dependencies. |
 | [Milestones](https://github.com/Breadstick-Labs/GameHubby/milestones) | Enter the hub → Build and play a library → Take the library mobile. |
 
+## Run the blade dashboard
+
+The MAUI Blazor Hybrid client opens Home with PixelFinch’s fixture library. Choose a blade with its tab, the arrow keys while a tab has focus, or the shoulders on a standard gamepad. Use Tab or the D-pad to reach actions. Back or Escape closes details and restores focus. On phones, swipe horizontally or use the labelled bottom tabs.
+
+With the .NET 11 SDK and the MAUI workload for your platform installed, run the Windows client from the repository root:
+
+```shell
+dotnet build src/GameHubby.Client -t:Run -p:ClientTarget=net11.0-windows10.0.19041.0
+```
+
+Use `net11.0-android` for Android and `net11.0-ios` on a Mac with the matching Xcode toolchain. The portable solution includes a browser host for the same Razor shell. Start it with `dotnet run --project tests/GameHubby.Dashboard.Host`.
+
+From `tests/blades`, run `npm ci`, `npx playwright install chromium`, then `npm test`. The Playwright report includes input and focus results, screenshots at 390 CSS pixels, and measured motion samples. The Blade dashboard workflow also builds all three native targets and exercises simulated controller input inside Windows WebView2.
+
 ## Run the local backend
 
 Install the .NET 11 SDK and the .NET 10 / ASP.NET Core 10 runtimes, and start Docker with Linux containers. From the repository root, set a development password once. Replace the placeholder with your own value and keep it for subsequent starts.
