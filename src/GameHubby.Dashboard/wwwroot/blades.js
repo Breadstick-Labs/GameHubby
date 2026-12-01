@@ -2,6 +2,7 @@ import { connectGamepads } from "./gamepad.js";
 
 function initialize(hub) {
     const deck = hub.querySelector(".deck");
+    const viewport = hub.querySelector(".viewport");
     const track = hub.querySelector(".track");
     const panels = [...hub.querySelectorAll('[role="tabpanel"]')];
     const tabs = [...hub.querySelectorAll('[role="tab"]')];
@@ -104,13 +105,13 @@ function initialize(hub) {
 
     // Defer capture until horizontal intent is clear so taps, scrolling and OS edge gestures still work.
     let suppressClick = false;
-    track.addEventListener("pointerdown", event => {
+    viewport.addEventListener("pointerdown", event => {
         suppressClick = false;
         if (!event.isPrimary || event.button !== 0 || (event.pointerType === "touch" &&
             (event.clientX < 24 || event.clientX > window.innerWidth - 24))) return;
         gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, dragging: false };
     });
-    track.addEventListener("pointermove", event => {
+    viewport.addEventListener("pointermove", event => {
         if (gesture?.id !== event.pointerId) return;
         const dx = event.clientX - gesture.x;
         const dy = event.clientY - gesture.y;
@@ -119,7 +120,7 @@ function initialize(hub) {
             if (Math.abs(dy) >= Math.abs(dx)) { gesture = null; return; }
             gesture.start = visiblePage();
             gesture.dragging = true;
-            track.setPointerCapture(event.pointerId);
+            viewport.setPointerCapture(event.pointerId);
         }
         const page = Math.max(0, Math.min(tabs.length - 1, gesture.start - dx / track.clientWidth));
         position(page, false);
@@ -134,12 +135,12 @@ function initialize(hub) {
         }
         gesture = null;
     }
-    track.addEventListener("pointerup", event => finishGesture(event, false));
-    track.addEventListener("pointercancel", event => finishGesture(event, true));
-    track.addEventListener("click", event => {
+    viewport.addEventListener("pointerup", event => finishGesture(event, false));
+    viewport.addEventListener("pointercancel", event => finishGesture(event, true));
+    viewport.addEventListener("click", event => {
         if (suppressClick && event.detail !== 0) { event.preventDefault(); event.stopPropagation(); suppressClick = false; }
     }, true);
-    track.addEventListener("dragstart", event => event.preventDefault());
+    viewport.addEventListener("dragstart", event => event.preventDefault());
     reduced.addEventListener("change", () => position(active, false));
 
     function controller(button) {

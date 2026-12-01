@@ -15,7 +15,7 @@ button:focus-visible, [data-pad-focus]:focus { outline: 4px solid #f5ff75; outli
 .Library { --tone: #124d89; --deep: #09284e; }
 .Stores { --tone: #81500d; --deep: #4c2b0e; }
 .Account { --tone: #713360; --deep: #3d1e37; }
-.viewport { position: absolute; inset: 0 calc((3 - var(--active)) * var(--rail)) 0 calc(var(--active) * var(--rail)); overflow: clip; background: #16231a; }
+.viewport { touch-action: pan-y pinch-zoom; position: absolute; inset: 0 calc((3 - var(--active)) * var(--rail)) 0 calc(var(--active) * var(--rail)); overflow: clip; background: #16231a; }
 .track { height: 100%; display: flex; touch-action: pan-y pinch-zoom; }
 .sheet { flex: 0 0 100%; min-width: 0; overflow: auto; overscroll-behavior-y: contain; padding: clamp(1.25rem, 4vw, 4rem); padding-top: clamp(4rem, 6vw, 6rem); overflow-wrap: anywhere; background: radial-gradient(ellipse at 75% 0%, #ffffff12, transparent 57%), linear-gradient(132deg, var(--tone), var(--deep)); }
 h1, h2, p { margin: 0; }

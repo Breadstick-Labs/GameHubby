@@ -4,6 +4,7 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, dirname, resolve } from "node:path";
 import { chromium, expect } from "@playwright/test";
+import { waitForArtwork } from "./artwork.js";
 import { checkController } from "./controller.js";
 
 const exe = resolve(process.argv[2]);
@@ -35,6 +36,7 @@ try {
     page.on("pageerror", error => console.error(error));
     await expect(page.locator("[data-ready]")).toBeVisible({ timeout: 45000 });
     const hardwareCount = await page.evaluate(() => [...navigator.getGamepads()].filter(Boolean).length);
+    await waitForArtwork(page);
     await page.screenshot({ path: join(output, "home.png") });
     const actions = await checkController(page);
     const proof = { commit: process.env.GITHUB_SHA, host: "MAUI Windows / WebView2",

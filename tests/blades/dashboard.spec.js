@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { waitForArtwork } from "./artwork.js";
 import { checkController } from "./controller.js";
 
 test.beforeEach(async ({ page }) => {
@@ -67,6 +68,7 @@ test("standard controller polling reaches all actions and restores focus", async
 });
 
 test("desktop and enlarged phone layouts stay reachable", async ({ page }, info) => {
+    await waitForArtwork(page);
     await info.attach("desktop-home", { body: await page.screenshot(), contentType: "image/png" });
     const tab = page.getByRole("tab", { name: "Library" });
     for (const width of [800, 799, 390]) {
