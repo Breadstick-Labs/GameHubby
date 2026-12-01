@@ -25,7 +25,7 @@ dotnet build src/GameHubby.Client -t:Run -f net11.0-windows10.0.19041.0 -p:Clien
 
 Use `net11.0-android` for Android and `net11.0-ios` on a Mac with the matching Xcode toolchain. The portable solution includes a browser host for the same Razor shell. Start it with `dotnet run --project tests/GameHubby.Dashboard.Host`.
 
-From `tests/blades`, run `npm ci`, `npx playwright install chromium`, then `npm test`. The Playwright report includes input and focus results, screenshots at 390 CSS pixels, and measured motion samples. The Blade dashboard workflow also builds all three native targets and exercises simulated controller input inside Windows WebView2.
+From `tests/blades`, run `npm ci`, `npx playwright install chromium`, then `npm test`. The Playwright report includes input and focus results, screenshots at 390 CSS pixels, and measured motion samples. The Blade dashboard workflow builds all three native targets. On Windows, run `./tests/blades/windows-acceptance.ps1` from the repository root to replay the same standard gamepad probe inside the MAUI client. The dedicated BladeAcceptance build saves its screenshot and controller results under its output directory, then exits.
 
 ## Run the local backend
 

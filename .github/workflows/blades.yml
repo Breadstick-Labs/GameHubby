@@ -72,25 +72,11 @@ jobs:
             if ($install.ExitCode) { throw "WebView2 setup exited $($install.ExitCode)" }
           }
       - if: matrix.platform == 'windows'
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - if: matrix.platform == 'windows'
-        working-directory: tests/blades
+        name: Exercise standard gamepad input in the native WebView2
         shell: pwsh
-        run: |
-          npm ci
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $exe = Get-ChildItem ../../src/GameHubby.Client/bin -Recurse -Filter GameHubby.Client.exe | Select-Object -First 1
-          node windows-smoke.mjs $exe.FullName
-          if ($LASTEXITCODE) {
-            Get-WinEvent -FilterHashtable @{ LogName='Application'; StartTime=(Get-Date).AddMinutes(-5) } -ErrorAction SilentlyContinue |
-              Where-Object Message -Match 'GameHubby.Client|WindowsAppRuntime|WebView2' |
-              Select-Object -First 5 TimeCreated,Message | Format-List
-            exit 1
-          }
+        run: ./tests/blades/windows-acceptance.ps1
       - if: always() && matrix.platform == 'windows'
         uses: actions/upload-artifact@v4
         with:
           name: windows-webview-evidence
-          path: tests/blades/test-results/windows-webview
+          path: src/GameHubby.Client/bin/BladeAcceptance/**/blade-evidence/

@@ -21,10 +21,13 @@ public partial class MainPage : ContentPage
 
     private void WebViewInitialized(object? sender, BlazorWebViewInitializedEventArgs args)
     {
+        RunAcceptanceCheck(args);
 #if ANDROID
         browser = args.WebView;
 #elif IOS
         args.WebView.AllowsBackForwardNavigationGestures = true;
 #endif
     }
+
+    partial void RunAcceptanceCheck(BlazorWebViewInitializedEventArgs args);
 }

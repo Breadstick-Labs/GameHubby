@@ -26,4 +26,8 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />
     <ProjectReference Include="../GameHubby.Dashboard/GameHubby.Dashboard.csproj" />
   </ItemGroup>
+  <ItemGroup Condition="'$(Configuration)' == 'BladeAcceptance' and $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+    <Compile Include="../../tests/blades/WindowsAcceptance.cs" Link="WindowsAcceptance.cs" />
+    <EmbeddedResource Include="../../tests/blades/controller-probe.js" LogicalName="GameHubby.ControllerProbe" />
+  </ItemGroup>
 </Project>
