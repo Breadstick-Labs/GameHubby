@@ -55,7 +55,22 @@ jobs:
       - run: dotnet workload install ${{ matrix.workload }}
       - if: matrix.platform == 'android'
         run: dotnet build src/GameHubby.Client -t:InstallAndroidDependencies -f net11.0-android -p:ClientTarget=${{ matrix.target }} -p:AcceptAndroidSDKLicenses=True -p:AndroidSdkDirectory="$ANDROID_HOME"
-      - run: dotnet build src/GameHubby.Client -p:ClientTarget=${{ matrix.target }}
+      - if: matrix.platform != 'windows'
+        run: dotnet build src/GameHubby.Client -p:ClientTarget=${{ matrix.target }}
+      - if: matrix.platform == 'windows'
+        name: Build Windows client with its App SDK runtime
+        run: dotnet build src/GameHubby.Client -p:ClientTarget=${{ matrix.target }} -p:WindowsAppSDKSelfContained=true
+      - if: matrix.platform == 'windows'
+        name: Ensure WebView2 runtime is installed
+        shell: pwsh
+        run: |
+          $runtime = Join-Path ${env:ProgramFiles(x86)} 'Microsoft/EdgeWebView/Application'
+          if (!(Get-ChildItem "$runtime/*/msedgewebview2.exe" -ErrorAction SilentlyContinue)) {
+            $installer = Join-Path $env:RUNNER_TEMP 'WebView2Setup.exe'
+            Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $installer
+            $install = Start-Process $installer -ArgumentList '/silent','/install' -PassThru -Wait -WindowStyle Hidden
+            if ($install.ExitCode) { throw "WebView2 setup exited $($install.ExitCode)" }
+          }
       - if: matrix.platform == 'windows'
         uses: actions/setup-node@v4
         with:
@@ -68,6 +83,12 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $exe = Get-ChildItem ../../src/GameHubby.Client/bin -Recurse -Filter GameHubby.Client.exe | Select-Object -First 1
           node windows-smoke.mjs $exe.FullName
+          if ($LASTEXITCODE) {
+            Get-WinEvent -FilterHashtable @{ LogName='Application'; StartTime=(Get-Date).AddMinutes(-5) } -ErrorAction SilentlyContinue |
+              Where-Object Message -Match 'GameHubby.Client|WindowsAppRuntime|WebView2' |
+              Select-Object -First 5 TimeCreated,Message | Format-List
+            exit 1
+          }
       - if: always() && matrix.platform == 'windows'
         uses: actions/upload-artifact@v4
         with:

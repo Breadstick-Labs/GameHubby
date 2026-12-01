@@ -20,7 +20,7 @@ The MAUI Blazor Hybrid client opens Home with PixelFinch’s fixture library. Ch
 With the .NET 11 SDK and the MAUI workload for your platform installed, run the Windows client from the repository root:
 
 ```shell
-dotnet build src/GameHubby.Client -t:Run -p:ClientTarget=net11.0-windows10.0.19041.0
+dotnet build src/GameHubby.Client -t:Run -f net11.0-windows10.0.19041.0 -p:ClientTarget=net11.0-windows10.0.19041.0
 ```
 
 Use `net11.0-android` for Android and `net11.0-ios` on a Mac with the matching Xcode toolchain. The portable solution includes a browser host for the same Razor shell. Start it with `dotnet run --project tests/GameHubby.Dashboard.Host`.
