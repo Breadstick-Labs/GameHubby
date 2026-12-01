@@ -42,7 +42,7 @@ jobs:
         include:
           - { platform: windows, runner: windows-latest, target: net11.0-windows10.0.19041.0, workload: maui-windows }
           - { platform: android, runner: ubuntu-latest, target: net11.0-android, workload: maui-android }
-          - { platform: ios, runner: macos-26, target: net11.0-ios, workload: maui-ios }
+          - { platform: ios, runner: xcode-27, target: net11.0-ios, workload: maui-ios }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 40
     steps:
@@ -50,9 +50,11 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 11.0.x
+      - if: matrix.platform == 'ios'
+        run: sudo xcode-select --switch /Applications/Xcode_27.2.app
       - run: dotnet workload install ${{ matrix.workload }}
       - if: matrix.platform == 'android'
-        run: dotnet build src/GameHubby.Client -t:InstallAndroidDependencies -p:ClientTarget=${{ matrix.target }} -p:AcceptAndroidSDKLicenses=True -p:AndroidSdkDirectory="$ANDROID_HOME"
+        run: dotnet build src/GameHubby.Client -t:InstallAndroidDependencies -f net11.0-android -p:ClientTarget=${{ matrix.target }} -p:AcceptAndroidSDKLicenses=True -p:AndroidSdkDirectory="$ANDROID_HOME"
       - run: dotnet build src/GameHubby.Client -p:ClientTarget=${{ matrix.target }}
       - if: matrix.platform == 'windows'
         uses: actions/setup-node@v4

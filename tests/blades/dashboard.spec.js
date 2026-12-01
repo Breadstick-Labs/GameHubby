@@ -96,6 +96,13 @@ test("desktop and enlarged phone layouts stay reachable", async ({ page }, info)
             await expect(page.getByRole("dialog")).toBeVisible();
             await page.goBack();
             await expect(last).toBeFocused();
+            const scroll = await panel.evaluate(el => el.scrollTop);
+            expect(scroll).toBeGreaterThan(0);
+            await page.getByRole("tab", { name: "Account" }).tap();
+            await nav.tap();
+            await expect(last).toBeFocused();
+            expect(await panel.evaluate(el => el.scrollTop)).toBe(scroll);
+            await page.locator(".track").evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
             await info.attach("phone-library-200-percent", { body: await page.screenshot(), contentType: "image/png" });
         }
     }

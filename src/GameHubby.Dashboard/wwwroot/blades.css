@@ -53,10 +53,11 @@ dialog { max-width: min(28rem, 94vw); padding: 0; overflow: auto; max-height: 88
 dialog::backdrop { background: #07100ed9; }
 .detail-art { display: block; width: 100%; }
 @media (max-width: 799.98px) {
+    .brand { font-size: 1.25rem; white-space: nowrap; }
     .deck { display: flex; flex-direction: column-reverse; }
     .viewport { position: relative; inset: auto; flex: 1; min-height: 0; border-left: 3px solid #a4b0a2; border-top-left-radius: 1.2rem; }
     .sheet { padding: 1rem; }
-    .blade-nav [role="tablist"] { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
+    .blade-nav [role="tablist"] { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 5.5rem),1fr)); }
     .tab, .tab.after, .tab[aria-selected="true"] { position: static; width: 100%; min-width: 0; padding: .35em .12em; min-height: 54px; border: 0; border-top: 3px solid transparent; border-radius: 0; writing-mode: horizontal-tb; letter-spacing: 0; overflow-wrap: anywhere; background: var(--deep); font-size: .9rem; }
     .tab[aria-selected="true"] { border-top-color: #ecffac; background: var(--tone); }
     .home-lower { grid-template-columns: 1fr; }
