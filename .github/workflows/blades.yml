@@ -1,0 +1,82 @@
+name: Blade dashboard
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tests/blades
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blade-browser-evidence
+          path: |
+            tests/blades/playwright-report
+            tests/blades/test-results
+
+  native:
+    name: Native ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: windows, runner: windows-11-arm, target: net11.0-windows10.0.19041.0, workload: maui-windows }
+          - { platform: android, runner: ubuntu-latest, target: net11.0-android, workload: maui-android }
+          - { platform: ios, runner: xcode-27, target: net11.0-ios, workload: maui-ios }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+      - if: matrix.platform == 'ios'
+        run: sudo xcode-select --switch /Applications/Xcode_27.2.app
+      - run: dotnet workload install ${{ matrix.workload }}
+      - if: matrix.platform == 'android'
+        run: dotnet build src/GameHubby.Client -t:InstallAndroidDependencies -f net11.0-android -p:ClientTarget=${{ matrix.target }} -p:AcceptAndroidSDKLicenses=True -p:AndroidSdkDirectory="$ANDROID_HOME"
+      - if: matrix.platform != 'windows'
+        run: dotnet build src/GameHubby.Client -p:ClientTarget=${{ matrix.target }}
+      - if: matrix.platform == 'windows'
+        name: Build Windows client with its App SDK runtime
+        run: dotnet build src/GameHubby.Client -c Release -p:ClientTarget=${{ matrix.target }} -p:WindowsAppSDKSelfContained=true
+      - if: matrix.platform == 'windows'
+        name: Ensure WebView2 runtime is installed
+        shell: pwsh
+        run: |
+          $runtime = Join-Path ${env:ProgramFiles(x86)} 'Microsoft/EdgeWebView/Application'
+          if (!(Get-ChildItem "$runtime/*/msedgewebview2.exe" -ErrorAction SilentlyContinue)) {
+            $installer = Join-Path $env:RUNNER_TEMP 'WebView2Setup.exe'
+            Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $installer
+            $install = Start-Process $installer -ArgumentList '/silent','/install' -PassThru -Wait -WindowStyle Hidden
+            if ($install.ExitCode) { throw "WebView2 setup exited $($install.ExitCode)" }
+          }
+      - if: matrix.platform == 'windows'
+        name: Exercise standard gamepad input in the native WebView2
+        shell: pwsh
+        run: ./tests/blades/windows-acceptance.ps1
+      - if: always() && matrix.platform == 'windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-webview-evidence
+          path: src/GameHubby.Client/bin/BladeAcceptance/**/blade-evidence/
