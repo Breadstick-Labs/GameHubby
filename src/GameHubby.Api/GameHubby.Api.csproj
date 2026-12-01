@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../GameHubby.ServiceDefaults/GameHubby.ServiceDefaults.csproj" />
+    <ProjectReference Include="../GameHubby.Data/GameHubby.Data.csproj" />
+  </ItemGroup>
+</Project>

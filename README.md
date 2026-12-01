@@ -13,4 +13,26 @@ GameHubby brings the games on a Windows PC into one blades-inspired dashboard. C
 | [User stories](https://github.com/Breadstick-Labs/GameHubby/issues) | Thirteen implementation chunks with acceptance criteria and dependencies. |
 | [Milestones](https://github.com/Breadstick-Labs/GameHubby/milestones) | Enter the hub → Build and play a library → Take the library mobile. |
 
-This repository contains the design package. The first implementation stories are [the local Aspire stack](https://github.com/Breadstick-Labs/GameHubby/issues/1) and [the responsive dashboard shell](https://github.com/Breadstick-Labs/GameHubby/issues/2).
+## Run the local backend
+
+Install the .NET 11 SDK and the .NET 10 / ASP.NET Core 10 runtimes, and start Docker with Linux containers. From the repository root, set a development password once. Replace the placeholder with your own value and keep it for subsequent starts.
+
+```shell
+dotnet user-secrets set "Parameters:postgres-password" "<your-local-password>" --project src/GameHubby.AppHost
+dotnet run --project src/GameHubby.AppHost
+```
+
+Open the dashboard URL printed by the AppHost. The `postgres` resource hosts the `gamehubby` database. The `migrations` resource applies pending EF migrations and exits with code 0. Once the schema is current, [API readiness](http://localhost:5188/health) returns HTTP 200. [Liveness](http://localhost:5188/alive) checks whether the API can serve requests. Start native clients separately.
+
+Press Ctrl+C to stop the stack. Run the same AppHost command to restart it. The named Docker volume `gamehubby-dev-postgres` retains profiles and migration history. PostgreSQL uses the configured password when initializing the volume. Changing only the user secret afterward leaves the database password unchanged.
+
+If readiness returns HTTP 503, inspect the API resource logs for a database connection error or pending migration names. The migrations resource logs the failure reason and exits with code 1 on a migration error. Correct the database configuration or schema, then restart the AppHost.
+
+## Verify the stack
+
+```shell
+dotnet build GameHubby.slnx
+dotnet test tests/GameHubby.Tests --no-build --logger "console;verbosity=detailed"
+```
+
+The tests start the AppHost against isolated Docker volumes, restart it to compare a profile and migration history, interrupt database access, and provoke a migration conflict. CI also starts the documented development configuration from a fresh checkout and publishes the test results.
